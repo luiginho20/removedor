@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Removedor de Fundo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fafaf8;--card:#fff;--tx:#161615;--mut:#8b8b86;--bd:#e8e6e1;--bd2:#d6d3cc;--hov:#f1efeb;--c1:#ebe9e4;--c2:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--card:#1a1a18;--tx:#f2f1ed;--mut:#8f8e88;--bd:#2a2a27;--bd2:#3a3a36;--hov:#232321;--c1:#262624;--c2:#33332f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121211;--card:#1a1a18;--tx:#f2f1ed;--mut:#8f8e88;--bd:#2a2a27;--bd2:#3a3a36;--hov:#232321;--c1:#262624;--c2:#33332f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;height:72px}
+.logo{font-weight:600;letter-spacing:-.01em}
+main{flex:1;display:flex;flex-direction:column;padding:0 28px 28px}
+[hidden]{display:none!important}
+button{font:inherit;color:var(--tx);cursor:pointer;transition:background .25s ease,border-color .25s ease,opacity .25s ease,transform .2s ease}
+.ghost{background:transparent;border:1px solid var(--bd);border-radius:999px;padding:7px 15px}
+.ghost:hover{background:var(--hov);border-color:var(--bd2)}
+.ghost.on{background:var(--hov);border-color:var(--bd2)}
+.pri{background:var(--tx);color:var(--bg);border:0;border-radius:999px;padding:11px 22px;font-weight:500}
+.pri:hover{opacity:.86}
+button:active{transform:scale(.97)}
+.drop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border:1px dashed var(--bd2);border-radius:28px;cursor:pointer;padding:40px 20px;transition:background .35s ease,border-color .35s ease;animation:fade .7s ease both}
+.drop:hover{background:var(--hov);border-color:var(--mut)}
+h1{margin:0;font-weight:500;font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;letter-spacing:-.035em}
+h1 span{color:var(--mut)}
+.drop p{margin:6px 0 0}
+.drop small{color:var(--mut);font-size:12px;letter-spacing:.02em}
+.work{flex:1;display:flex;flex-direction:column;align-items:center;gap:20px;opacity:0}
+.work.in{animation:up .6s cubic-bezier(.2,.7,.2,1) both}
+.frame{position:relative;width:min(100%,calc((100dvh - 250px) * var(--r,1)));aspect-ratio:var(--r,1);border-radius:14px;overflow:hidden;background:conic-gradient(var(--c1) 25%,var(--c2) 0 50%,var(--c1) 0 75%,var(--c2) 0) 0 0/16px 16px;box-shadow:0 0 0 1px var(--bd);transition:background .35s ease}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .4s ease}
+#src{opacity:0}
+.frame.orig #src{opacity:1}.frame.orig #out{opacity:0}
+.frame.pick{cursor:crosshair}
+.tools{width:100%;max-width:880px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;padding:16px 20px;border:1px solid var(--bd);border-radius:20px;background:var(--card)}
+.ctl{flex:1 1 150px;min-width:130px}
+.ctl label,.lbl{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.grp{display:flex;gap:8px}
+.more{width:100%;max-width:880px;display:grid;grid-template-rows:0fr;opacity:0;margin-top:-8px;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .35s ease,margin .45s ease}
+.more.open{grid-template-rows:1fr;opacity:1;margin-top:0}
+.inner{overflow:hidden;min-height:0}
+.adv{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;padding:16px 20px;border:1px solid var(--bd);border-radius:20px}
+.row{display:flex;align-items:center;gap:8px}
+.sw{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px var(--bd2);transition:background .3s ease}
+.dot{width:22px;height:22px;padding:0;border-radius:50%;border:0;box-shadow:0 0 0 1px var(--bd2);background:conic-gradient(var(--c1) 25%,var(--c2) 0 50%,var(--c1) 0 75%,var(--c2) 0) 0 0/8px 8px}
+.dot.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--tx)}
+.seg{display:flex;border:1px solid var(--bd);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--hov);color:var(--tx)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--bd2);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--tx);margin-top:-6px;transition:transform .2s ease}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3)}
+input[type=range]::-moz-range-track{height:2px;background:var(--bd2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--tx)}
+#ov{position:fixed;inset:12px;z-index:50;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--tx);border-radius:26px;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:1.4rem;font-weight:500;letter-spacing:-.02em;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s}
+#ov.on{opacity:1;visibility:visible}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:560px){header,main{padding-left:16px;padding-right:16px}.frame{width:min(100%,calc((100dvh - 330px) * var(--r,1)))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.work{opacity:1}}
+</style>
+</head>
+<body>
+<header><span class="logo">Removedor de fundo</span><button class="ghost" id="again" hidden>Nova imagem</button></header>
+<main>
+  <label class="drop" id="drop">
+    <input id="file" type="file" accept="image/*,.heic,.heif,.avif,.jfif,.bmp,.ico,.tif,.tiff,.svg,.webp,.gif" hidden>
+    <h1>Solte uma imagem<br><span>para remover o fundo</span></h1>
+    <p>ou clique para escolher</p>
+    <small>PNG · JPG · WEBP · GIF · AVIF · BMP · SVG · HEIC · TIFF</small>
+  </label>
+
+  <section class="work" id="work" hidden>
+    <div class="frame" id="frame"><canvas id="src"></canvas><canvas id="out"></canvas></div>
+
+    <div class="tools">
+      <div class="ctl"><label for="tol">Tolerância</label><input id="tol" type="range" min="0" max="100" value="30"></div>
+      <div class="ctl"><label for="soft">Suavização</label><input id="soft" type="range" min="0" max="8" value="1"></div>
+      <div class="grp"><button class="ghost" id="cmp">Comparar</button><button class="ghost" id="adj" aria-expanded="false">Ajustes</button></div>
+      <button class="pri" id="dl">Baixar PNG</button>
+    </div>
+
+    <div class="more" id="more"><div class="inner"><div class="adv">
+      <div class="ctl"><label for="shr">Reduzir borda</label><input id="shr" type="range" min="0" max="6" value="0"></div>
+      <div><span class="lbl">Área removida</span><div class="seg" id="mode"><button data-m="edge" class="on">Ligada às bordas</button><button data-m="all">Toda a imagem</button></div></div>
+      <div><span class="lbl">Cor do fundo</span><div class="row"><div class="sw" id="sw"></div><button class="ghost" id="eye">Conta-gotas</button><button class="ghost" id="auto">Automática</button></div></div>
+      <div><span class="lbl">Prévia</span><div class="row" id="pv"><button class="dot on" data-bg="chk" aria-label="Xadrez"></button><button class="dot" data-bg="#ffffff" style="background:#fff" aria-label="Branco"></button><button class="dot" data-bg="#111111" style="background:#111" aria-label="Preto"></button></div></div>
+    </div></div></div>
+  </section>
+</main>
+<div id="ov">Solte para remover o fundo</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MAX=4096;
+const src=$('src'),out=$('out'),frame=$('frame'),work=$('work');
+const sctx=src.getContext('2d',{willReadFrequently:true}),octx=out.getContext('2d');
+let W=0,H=0,data=null,res=null,bg=[255,255,255],name='imagem',pend=0,tt,mode='edge',pick=false;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4200)}
+
+async function load(file){
+  if(!file)return;
+  name=(file.name||'imagem').replace(/\.[^.]+$/,'')||'imagem';
+  const url=URL.createObjectURL(file),img=new Image();
+  try{
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+    const w=img.naturalWidth||1024,h=img.naturalHeight||1024,k=Math.min(1,MAX/Math.max(w,h));
+    W=Math.max(1,Math.round(w*k));H=Math.max(1,Math.round(h*k));
+    src.width=out.width=W;src.height=out.height=H;
+    frame.style.setProperty('--r',W/H);
+    sctx.clearRect(0,0,W,H);sctx.drawImage(img,0,0,W,H);
+    data=sctx.getImageData(0,0,W,H);res=new ImageData(W,H);
+    detect();run();
+    pick=false;frame.classList.remove('pick');frame.classList.add('orig');
+    $('drop').hidden=true;$('again').hidden=false;work.hidden=false;
+    work.classList.remove('in');void work.offsetWidth;work.classList.add('in');
+    setTimeout(()=>{if(!pick)frame.classList.remove('orig')},700);
+  }catch(e){
+    toast('Não foi possível abrir este arquivo. Tente converter para PNG ou JPG.');
+  }finally{URL.revokeObjectURL(url)}
+}
+
+function setSwatch(){$('sw').style.background='rgb('+bg.join(',')+')'}
+
+function detect(){
+  const d=data.data,h={};let best=0,key=null;
+  const add=(x,y)=>{const i=(y*W+x)*4;if(d[i+3]<16)return;
+    const k=(d[i]>>3)<<10|(d[i+1]>>3)<<5|d[i+2]>>3,e=h[k]||(h[k]=[0,0,0,0]);
+    e[0]++;e[1]+=d[i];e[2]+=d[i+1];e[3]+=d[i+2]};
+  for(let x=0;x<W;x++){add(x,0);add(x,H-1)}
+  for(let y=0;y<H;y++){add(0,y);add(W-1,y)}
+  for(const k in h)if(h[k][0]>best){best=h[k][0];key=k}
+  if(key){const e=h[key];bg=[e[1]/e[0],e[2]/e[0],e[3]/e[0]].map(Math.round)}else bg=[255,255,255];
+  setSwatch();
+}
+
+function erode(a,it){
+  for(;it>0;it--){const c=a.slice();
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+      if(c[i]&&((x>0&&!c[i-1])||(x<W-1&&!c[i+1])||(y>0&&!c[i-W])||(y<H-1&&!c[i+W])))a[i]=0}}
+}
+
+function blur(a,r){
+  if(!r)return;
+  const t=new Uint8Array(a.length),k=2*r+1,cl=(v,m)=>v<0?0:v>m?m:v;
+  for(let y=0;y<H;y++){const o=y*W;let s=0;
+    for(let x=-r;x<=r;x++)s+=a[o+cl(x,W-1)];
+    for(let x=0;x<W;x++){t[o+x]=s/k;s+=a[o+cl(x+r+1,W-1)]-a[o+cl(x-r,W-1)]}}
+  for(let x=0;x<W;x++){let s=0;
+    for(let y=-r;y<=r;y++)s+=t[cl(y,H-1)*W+x];
+    for(let y=0;y<H;y++){a[y*W+x]=s/k;s+=t[cl(y+r+1,H-1)*W+x]-t[cl(y-r,H-1)*W+x]}}
+}
+
+function run(){
+  if(!data)return;
+  const d=data.data,n=W*H,tol=$('tol').value*2.2,t2=tol*tol,soft=+$('soft').value,shr=+$('shr').value;
+  const [r,g,b]=bg,sim=new Uint8Array(n);
+  for(let i=0,p=0;i<n;i++,p+=4){
+    if(d[p+3]<16){sim[i]=1;continue}
+    const dr=d[p]-r,dg=d[p+1]-g,db=d[p+2]-b;
+    if(dr*dr+dg*dg+db*db<=t2)sim[i]=1;
+  }
+  let rm=sim;
+  if(mode==='edge'){
+    rm=new Uint8Array(n);
+    const st=new Int32Array(n);let sp=0;
+    const push=i=>{if(sim[i]&&!rm[i]){rm[i]=1;st[sp++]=i}};
+    for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}
+    for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+    while(sp){const i=st[--sp],x=i%W;
+      if(x>0)push(i-1);if(x<W-1)push(i+1);if(i>=W)push(i-W);if(i<n-W)push(i+W)}
+  }
+  const a=new Uint8Array(n);
+  for(let i=0;i<n;i++)a[i]=rm[i]?0:255;
+  erode(a,shr);blur(a,soft);
+  const o=res.data;o.set(d);
+  for(let i=0,p=3;i<n;i++,p+=4){const v=a[i];if(v<o[p])o[p]=v}
+  octx.putImageData(res,0,0);
+}
+function schedule(){if(pend)return;pend=requestAnimationFrame(()=>{pend=0;run()})}
+
+['tol','soft','shr'].forEach(id=>$(id).addEventListener('input',schedule));
+$('auto').onclick=()=>{detect();run()};
+
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));run();
+});
+
+const cmp=$('cmp');
+const showO=()=>{if(!pick)frame.classList.add('orig')},hideO=()=>{if(!pick)frame.classList.remove('orig')};
+cmp.addEventListener('pointerdown',showO);
+['pointerup','pointerleave','pointercancel'].forEach(t=>cmp.addEventListener(t,hideO));
+
+$('adj').onclick=e=>{const o=$('more').classList.toggle('open');e.currentTarget.classList.toggle('on',o);e.currentTarget.setAttribute('aria-expanded',o)};
+
+$('eye').onclick=()=>{pick=true;frame.classList.add('orig','pick');toast('Clique na cor do fundo')};
+frame.addEventListener('click',e=>{
+  if(!pick)return;
+  const rc=frame.getBoundingClientRect();
+  const x=Math.min(W-1,Math.max(0,Math.floor((e.clientX-rc.left)*W/rc.width)));
+  const y=Math.min(H-1,Math.max(0,Math.floor((e.clientY-rc.top)*H/rc.height)));
+  const i=(y*W+x)*4,d=data.data;
+  if(d[i+3]<16){toast('Esse ponto já é transparente');return}
+  bg=[d[i],d[i+1],d[i+2]];setSwatch();run();
+  pick=false;frame.classList.remove('orig','pick');
+});
+
+document.querySelectorAll('#pv button').forEach(b=>b.onclick=()=>{
+  frame.style.background=b.dataset.bg==='chk'?'':b.dataset.bg;
+  document.querySelectorAll('#pv button').forEach(x=>x.classList.toggle('on',x===b));
+});
+
+let dlApi,dlTried=false;
+async function getDl(){if(!dlTried){dlTried=true;try{dlApi=await claude.use('downloads')}catch(e){dlApi=null}}return dlApi}
+getDl();
+
+$('dl').onclick=()=>{
+  out.toBlob(async blob=>{
+    if(!blob){toast('Não foi possível gerar o arquivo');return}
+    const fn=name+'-sem-fundo.png',api=await getDl();
+    if(api){
+      try{await api.save({filename:fn,data:blob});toast('Imagem salva')}
+      catch(e){if(e&&e.code==='declined')return;toast('Não foi possível salvar ('+(e&&e.code||'erro')+')')}
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }
+  },'image/png');
+};
+
+$('again').onclick=()=>{$('file').value='';$('file').click()};
+$('file').addEventListener('change',e=>load(e.target.files[0]));
+
+let dc=0;const ov=$('ov');
+addEventListener('dragenter',e=>{e.preventDefault();dc++;ov.classList.add('on')});
+addEventListener('dragleave',()=>{dc--;if(dc<=0){dc=0;ov.classList.remove('on')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{
+  e.preventDefault();dc=0;ov.classList.remove('on');
+  const fs=[...(e.dataTransfer.files||[])];
+  if(!fs.length){toast('Solte um arquivo de imagem');return}
+  if(fs.length>1)toast('Usei apenas o primeiro arquivo');
+  load(fs[0]);
+});
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])][0];if(f)load(f)});
+</script>
+</body>
+</html>
